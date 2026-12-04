@@ -26,6 +26,30 @@ Claude Code：
 /plugin install attentive-notify@attentive
 ```
 
+## 安装与使用（npm / npx）
+
+在 Windows 主机启动 notifier（默认监听 `0.0.0.0:8765`，仅本机使用可加 `--host 127.0.0.1`）：
+
+```bash
+npx @attentive-kit/notifier
+# 或全局安装
+npm install --global @attentive-kit/notifier
+attentive-notifier
+```
+
+发送通知：
+
+```bash
+npx @attentive-kit/cli notify \
+  --title "构建完成" \
+  --body "任务执行成功"
+# 或全局安装
+npm install --global @attentive-kit/cli
+attentive notify --title "构建完成" --body "任务执行成功"
+```
+
+更多说明见 [CLI 说明](packages/cli/README.md) 与 [Notifier 说明](packages/notifier/README.md)。
+
 ## 开发
 
 ```bash

@@ -1,12 +1,30 @@
 {
   "name": "@attentive-kit/notifier",
-  "version": "0.1.0",
-  "private": true,
+  "version": "0.1.1",
+  "description": "HTTP notification service for displaying Attentive desktop notifications on Windows.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/q32757468/attentive.git",
+    "directory": "packages/notifier"
+  },
+  "keywords": [
+    "attentive",
+    "notifications",
+    "windows",
+    "toast",
+    "notifier"
+  ],
   "type": "module",
   "engines": {
     "node": ">=18.18"
   },
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "bin": {
     "attentive-notifier": "dist/cli.js"
   },

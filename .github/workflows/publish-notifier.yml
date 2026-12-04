@@ -1,0 +1,68 @@
+name: Publish Notifier to npm
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: npm-publish-notifier
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Validate, build, and publish
+    if: github.repository == 'q32757468/attentive' && startsWith(github.event.release.tag_name, 'notifier-v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm
+    env:
+      EXPECTED_REGISTRY: "https://registry.npmjs.org/"
+      NPM_CONFIG_REGISTRY: "https://registry.npmjs.org/"
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+      RELEASE_DRAFT: ${{ github.event.release.draft }}
+      RELEASE_PRERELEASE: ${{ github.event.release.prerelease }}
+
+    steps:
+      - name: Validate release event
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "$RELEASE_DRAFT" != "false" || "$RELEASE_PRERELEASE" != "false" ]]; then
+            echo "Only a published, non-draft, non-prerelease GitHub Release may publish npm." >&2
+            exit 1
+          fi
+
+          if [[ ! "$RELEASE_TAG" =~ ^notifier-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Release tag must identify the Notifier and use stable SemVer in the form notifier-vX.Y.Z: $RELEASE_TAG" >&2
+            exit 1
+          fi
+
+      # actions/checkout v5.0.1
+      - name: Check out the exact release tag
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          ref: refs/tags/${{ github.event.release.tag_name }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Prepare and verify Notifier package
+        id: prepare
+        uses: ./.github/actions/prepare-npm-package
+        with:
+          package_dir: packages/notifier
+          package_name: "@attentive-kit/notifier"
+          tag_prefix: "notifier-v"
+          bin_name: "attentive-notifier"
+          allowed_dependencies: "node-notifier"
+          check_version: "true"
+
+      - name: Publish Notifier with npm trusted publishing
+        if: steps.prepare.outputs.should_publish == 'true'
+        env:
+          TARBALL: ${{ steps.prepare.outputs.tarball }}
+        run: npm publish "$TARBALL" --access public --registry="$EXPECTED_REGISTRY"
